@@ -1,7 +1,8 @@
 CC = gcc
-CFILES = push_swap.c ft_atoi.c ft_split.c ft_lstadd_back.c ft_lstclear.c ft_lstiter.c ft_lstmap.c ft_lstsize.c ft_lstadd_front.c ft_lstdelone.c ft_lstlast.c ft_lstnew.c ft_atoi.c ft_split.c ft_substr.c ft_strlen.c ft_strncmp.c ft_ranklist.c
+CFILES = push_swap.c ft_ps_sel.c ft_ps_utils.c ft_ps_utils2.c \
+	$(wildcard ps_utils/*.c)
 OFILES = $(CFILES:.c=.o)
-CFLAGS = -g
+CFLAGS = -g -O0 -I.
 COMPILE = $(CC) $(CFLAGS)
 NAME = libpushswap.a
 
@@ -10,7 +11,7 @@ all: $(NAME)
 $(NAME): $(OFILES) $(LIBFT)
 	ar rcs $@ $(OFILES)
 
-%.o: %.c
+%.o: %.c ft_pushswap.h
 	$(COMPILE) -c $< -o $@
 
 main: main.c $(NAME)

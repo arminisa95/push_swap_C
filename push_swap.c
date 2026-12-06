@@ -6,64 +6,13 @@
 /*   By: mklegeri <mklegeri@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/22 11:53:23 by mklegeri          #+#    #+#             */
-/*   Updated: 2026/11/27 16:48:32 by mklegeri         ###   ########.fr       */
+/*   Updated: 2026/12/02 16:37:31 by mklegeri         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "ft_pushswap.h"
 #include <stdbool.h>
 #include <unistd.h>
-
-void	ft_swap(t_list **a)
-{
-	t_list	*p;
-	void	*t;
-
-	if (!*a || !(*a)->next)
-		return ;
-	p = (*a)->next;
-	t = (*a)->content;
-	(*a)->content = p->content;
-	p->content = t;
-}
-
-void	ft_push(t_list **a, t_list **b)
-{
-	t_list	*p;
-
-	if (!*a)
-		return ;
-	p = *a;
-	(*a) = (*a)->next;
-	ft_lstadd_front(b, p);
-
-}
-
-void	ft_rotate(t_list **a)
-{
-	t_list	*head;
-	t_list	*tail;
-
-	if (!*a || !(*a)->next)
-		return ;
-	head = *a;
-	*a = head->next;
-	head->next = NULL;
-	tail = ft_lstlast(*a);
-	tail->next = head;
-}
-
-void	ft_rrotate(t_list **a, size_t n)
-{
-	t_list	*p;
-
-	p = ft_lstlast(*a);
-	p->next = *a;
-	*a = p;
-	while (n-- > 0)
-		p = p->next;
-	p->next = NULL;
-}
 
 double	ft_compute_disorder(t_list **a)
 {
@@ -81,105 +30,103 @@ double	ft_compute_disorder(t_list **a)
 		while (q)
 		{
 			total_pairs++;
-			if (p->content > q->content)
+			if (*(int *)p->content > *(int *)q->content)
 				mistakes++;
 			q = q->next;
 		}
 		p = p->next;
 	}
+	if (total_pairs == 0)
+		return (0);
 	return (mistakes / total_pairs);
 }
 
-static void ft_simp(t_list **a, size_t n)
+int	ft_swap(t_list **a)
 {
-    size_t  i;
-    size_t  j;
-    bool    sorted;
+	t_list	*p;
+	void	*t;
 
-    if (!*a || n < 2)
-        return ;
-    i = 0;
-    sorted = false;
-    while (!sorted)
-    {
-        sorted = true;
-        j = 0;
-        while (j < n - i - 1)
-        {
-            if (*(int *)(*a)->content > *(int *)(*a)->next->content)
-            {
-                ft_swap(a);
-                sorted = false;
-            }
-            ft_rotate(a);
-            j++;
-        }
-        ft_rotate(a);
-        i++;
-    }
+	if (!*a || !(*a)->next)
+		return (0);
+	p = (*a)->next;
+	t = (*a)->content;
+	(*a)->content = p->content;
+	p->content = t;
+	return (1);
 }
 
-static size_t	ft_sqrt(size_t	n)
+int	ft_push(t_list **a, t_list **b)
 {
-	size_t	y;
+	t_list	*p;
 
-	y = 1;
-	while ((y * y) < n)
-		y++;
-	return (y);
+	if (!*a)
+		return (0);
+	p = *a;
+	(*a) = (*a)->next;
+	ft_lstadd_front(b, p);
+	return (1);
 }
 
-static int	**ft_medi(t_list **a, t_list **b, size_t n)
+int	ft_rotate(t_list **a)
 {
-	size_t	x;
-	size_t	j;
-	size_t	lstsize;
-	int	range;
-	
-	x = ft_sqrt(n);
-	ft_ranklist(a, x, n);
-	while (x > 0)
-	{
-		j = 0;
-		while (j++ < n)
-		{
-			if ((*a)->range == x)
-					ft_push(a, b);
-			ft_rotate(a);
-		}
-		ft_rotate(a);
-		lstsize = ft_lstsize(*b);
-		ft_simp(b, lstsize);
-		while (*b)
-		{
-			ft_push(b, a);
-			lstsize--;
-			if (lstsize > 1 && *b)
-				ft_rrotate(b, n);
-		}
-		x--;
-	}
+	t_list	*head;
+	t_list	*tail;
+
+	if (!*a || !(*a)->next)
+		return (0);
+	head = *a;
+	*a = head->next;
+	head->next = NULL;
+	tail = ft_lstlast(*a);
+	tail->next = head;
+	return (1);
 }
-/*
-static int	*ft_compl(int *list)
+
+int	ft_rrotate(t_list **a, size_t n)
 {
-	(void)list;
-	
-	return (NULL);
+	t_list	*p;
+
+	if (*a == NULL || (*a)->next == NULL)
+		return (0);
+	p = ft_lstlast(*a);
+	p->next = *a;
+	*a = p;
+	while (n-- > 1)
+		p = p->next;
+	p->next = NULL;
+	return (1);
 }
-*/
-void	ft_pushswap(t_list **list, t_list **listb, char *select)
+
+void	ft_pushswap(t_list **list, char *select)
 {
 	size_t	n;
-	(void) select;
+	double	disorder;
+	bool	bench;
+	int		success;
+	t_count	count;
 
+	bench = true;
+	success = 1;
+	count = (t_count){0};
+	disorder = ft_compute_disorder(list);
 	n = ft_lstsize(*list);
-	if (ft_strncmp(select, "--simple", 8) == 0)
-		ft_simp(list, n);
-	else if (ft_strncmp(select, "--medium", 8) == 0)
-		ft_medi(list, listb, n);
-//	else if (ft_strncmp(select, "--complex", 9) == 0)
-//		ft_compl(list, listb, n);
+	if (ft_strncmp(select, "--simple", 9) == 0)
+		ft_simp(list, n, &count);
+	else if (ft_strncmp(select, "--medium", 9) == 0)
+		ft_medi(list, n, &count);
+	else if (ft_strncmp(select, "--complex", 10) == 0)
+		success = ft_compl(list, n, &count);
+	else if (ft_strncmp(select, "--adaptive", 11) == 0)
+		success = ft_adaptive(list, n, disorder, &count);
 	else
 		return ;
+	if (!success)
+	{
+		fprintf(stderr, "push_swap: failed to allocate rank data\n");
+		return ;
+	}
+	if(bench)
+	{
+		benchmark(disorder, count, select);
+	}
 }
