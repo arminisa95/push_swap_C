@@ -6,50 +6,74 @@
 /*   By: mklegeri <mklegeri@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 15:59:49 by mklegeri          #+#    #+#             */
-/*   Updated: 2026/12/02 11:52:25 by mklegeri         ###   ########.fr       */
+/*   Updated: 2026/12/15 16:35:37 by mklegeri         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "ft_pushswap.h"
-#include <stdio.h>
 
 static void	ft_printint(void *content)
 {
-	printf("%d\n", *(int *)content);
+	ft_printf(1, "%d\n", *(int *)content);
+}
+
+static int	ft_parseargs(char **argv, t_list **list, t_count *flags)
+{
+	int	*value;
+
+	while (*argv)
+	{
+		if (ft_strisnbr(*argv))
+		{
+			value = malloc(sizeof(int));
+			*value = ft_atoi(*argv);
+			ft_lstadd_back(list, ft_lstnew(value));
+		}
+		else if (ft_strncmp(*argv, "--simple", 8) == 0)
+			flags->strat = "Simple / O(n2)";
+		else if (ft_strncmp(*argv, "--medium", 8) == 0)
+			flags->strat = "Medium / O(n√n)";
+		else if (ft_strncmp(*argv, "--complex", 9) == 0)
+			flags->strat = "Complex / O(n log n)";
+		else if (ft_strncmp(*argv, "--adaptive", 10) == 0)
+			flags->strat = "Adaptive";
+		else if (ft_strncmp(*argv, "--bench", 7) == 0)
+			flags->bench = true;
+		else
+			return (0);
+		argv++;
+	}
+	return (1);
+}
+
+void	ft_putstdout(const char *str, size_t len, bool bench)
+{
+	if (!bench)
+		write(1, str, len);
 }
 
 int	main(int argc, char **argv)
 {
+	t_count	count;
 	int		i;
-	char		**nbrs;
-	int		*value;
 	t_list	*list;
-	t_list	*node;
 
-	if (argc != 3)
+	if (argc < 2)
 		return (1);
+	count.strat = "Adaptive";
+	count.bench = false;
 	list = NULL;
-	nbrs = ft_split(argv[2], ' ');
-	i = 0;
-	while (nbrs[i])
+	if (!(ft_parseargs(argv + 1, &list, &count)))
 	{
-		value = malloc(sizeof *value);
-		if (!value)
-			break ;
-		*value = atoi(nbrs[i]);
-		node = ft_lstnew(value);
-		ft_lstadd_back(&list, node);
-		i++;
+		write(2, "Error\n", 6);
+		return (0);
 	}
-	//if (ft_strncmp(argv[3]) == "--bench")
-	//	bench = true;
-
-	printf("Before pushswap:\n___________________________________________________________\n");
-	ft_lstiter(list, ft_printint);
-	ft_pushswap(&list, argv[1]);
-	printf("\nAfter pushswap:\n");
-	ft_lstiter(list, ft_printint);
-	printf("\n");
+//	ft_printf(1, "Before pushswap:\n___________________________________________________________\n");
+//	ft_lstiter(list, ft_printint);
+	ft_pushswap(&list, &count, count.strat[0]);
+//	ft_printf(1, "\nAfter pushswap:\n");
+//	ft_lstiter(list, ft_printint);
+//	ft_printf(1, "\n");
 	ft_lstclear(&list, free);
 	return (0);
 }

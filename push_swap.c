@@ -6,13 +6,55 @@
 /*   By: mklegeri <mklegeri@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/22 11:53:23 by mklegeri          #+#    #+#             */
-/*   Updated: 2026/12/02 16:37:31 by mklegeri         ###   ########.fr       */
+/*   Updated: 2026/12/14 16:11:08 by mklegeri         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "ft_pushswap.h"
-#include <stdbool.h>
-#include <unistd.h>
+
+void	ft_adaptive(t_list **a, size_t n, double disorder, t_count *count)
+{
+	if (disorder < 0.2)
+	{
+		count->strat = "Adaptive / O(n2)";
+		ft_simp(a, n, count);
+	}
+	else if (disorder < 0.5)
+	{
+		count->strat = "Adaptive / O(n√n)";
+		ft_medi(a, n, count);
+	}
+	else
+	{
+		count->strat = "Adaptive / O(n log n)";
+		ft_compl(a, n, count);
+	}
+}
+
+void	ft_benchmark(double disorder, t_count *count)
+{
+	ft_printf(2, "[bench] disorder: %f%%\n", disorder);
+	ft_printf(2, "[bench] strategy: %s\n", count->strat);
+	ft_printf(2, "[bench] total_ops: %d\n", count->sa + count->sb + count->ss +
+		count->pa + count->pb + count->ra + count->rb +
+		count->rr + count->rra + count->rrb + count->rrr);
+	ft_printf(2, "[bench] sa: %d sb: %d ss: %d pa: %d pb: %d\n",
+		count->sa, count->sb, count->ss, count->pa, count->pb);
+	ft_printf(2, "[bench] ra: %d rb: %d rr: %d rra: %d rrb: %d rrr: %d\n",
+		count->ra, count->rb, count->rr, count->rra, count->rrb, count->rrr);
+
+}
+
+static double	ft_roundtotwodec(double value)
+{
+	int	nbr;
+
+	if (value >= 0.0)
+		nbr = (int)(value * 100 + 0.5);
+	else
+		nbr = (int)(value * 100 - 0.5);
+	return (nbr / 100.0);
+}
 
 double	ft_compute_disorder(t_list **a)
 {
@@ -36,97 +78,25 @@ double	ft_compute_disorder(t_list **a)
 		}
 		p = p->next;
 	}
-	if (total_pairs == 0)
-		return (0);
-	return (mistakes / total_pairs);
+	return (ft_roundtotwodec(mistakes / total_pairs));
 }
 
-int	ft_swap(t_list **a)
-{
-	t_list	*p;
-	void	*t;
-
-	if (!*a || !(*a)->next)
-		return (0);
-	p = (*a)->next;
-	t = (*a)->content;
-	(*a)->content = p->content;
-	p->content = t;
-	return (1);
-}
-
-int	ft_push(t_list **a, t_list **b)
-{
-	t_list	*p;
-
-	if (!*a)
-		return (0);
-	p = *a;
-	(*a) = (*a)->next;
-	ft_lstadd_front(b, p);
-	return (1);
-}
-
-int	ft_rotate(t_list **a)
-{
-	t_list	*head;
-	t_list	*tail;
-
-	if (!*a || !(*a)->next)
-		return (0);
-	head = *a;
-	*a = head->next;
-	head->next = NULL;
-	tail = ft_lstlast(*a);
-	tail->next = head;
-	return (1);
-}
-
-int	ft_rrotate(t_list **a, size_t n)
-{
-	t_list	*p;
-
-	if (*a == NULL || (*a)->next == NULL)
-		return (0);
-	p = ft_lstlast(*a);
-	p->next = *a;
-	*a = p;
-	while (n-- > 1)
-		p = p->next;
-	p->next = NULL;
-	return (1);
-}
-
-void	ft_pushswap(t_list **list, char *select)
+void	ft_pushswap(t_list **list, t_count *count, char select)
 {
 	size_t	n;
 	double	disorder;
-	bool	bench;
-	int		success;
-	t_count	count;
 
-	bench = true;
-	success = 1;
-	count = (t_count){0};
 	disorder = ft_compute_disorder(list);
 	n = ft_lstsize(*list);
-	if (ft_strncmp(select, "--simple", 9) == 0)
-		ft_simp(list, n, &count);
-	else if (ft_strncmp(select, "--medium", 9) == 0)
-		ft_medi(list, n, &count);
-	else if (ft_strncmp(select, "--complex", 10) == 0)
-		success = ft_compl(list, n, &count);
-	else if (ft_strncmp(select, "--adaptive", 11) == 0)
-		success = ft_adaptive(list, n, disorder, &count);
-	else
-		return ;
-	if (!success)
-	{
-		fprintf(stderr, "push_swap: failed to allocate rank data\n");
-		return ;
-	}
-	if(bench)
-	{
-		benchmark(disorder, count, select);
-	}
+	if (select == 'S')
+		ft_simp(list, n, count);
+	else if (select == 'M')
+		ft_medi(list, n, count);
+	else if (select == 'C')
+		ft_compl(list, n, count);
+	else		
+		ft_adaptive(list, n, disorder, count);
+	if (count->bench)
+		ft_benchmark(disorder, count);
+	return ;
 }

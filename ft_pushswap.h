@@ -6,7 +6,7 @@
 /*   By: mklegeri <mklegeri@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/23 17:36:30 by mklegeri          #+#    #+#             */
-/*   Updated: 2026/12/02 16:18:00 by mklegeri         ###   ########.fr       */
+/*   Updated: 2026/12/15 16:52:19 by mklegeri         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@
 # include <stdio.h>
 # include <stdlib.h>
 # include <unistd.h>
-# include <stdbool.h>
+# include <stdarg.h>
 
 typedef struct s_list
 {
@@ -44,37 +44,41 @@ typedef struct s_count
 	int	rra;
 	int	rrb;
 	int	rrr;
+	bool	bench;
+	char	*strat;
 }	t_count;
 
-int				ft_swap(t_list **a);
-int				ft_push(t_list **a, t_list **b);
-int				ft_rotate(t_list **a);
-int				ft_rrotate(t_list **a, size_t n);
+typedef int		(*t_handler)(va_list *, int *count, int fd);
 
-void			ft_pushswap(t_list **list, char *select);
+int			ft_swap(t_list **a);
+int			ft_push(t_list **a, t_list **b);
+int			ft_rotate(t_list **a);
+int			ft_rrotate(t_list **a, size_t n);
+int			ft_atoi(const char *nptr);
+int			ft_printf(int fd, const char *input, ...);
+int			ft_handlechr(va_list *args, int *count, int fd);
+int			ft_handlestr(va_list *args, int *count, int fd);
+int			ft_handleptr(va_list *args, int *count, int fd);
+int			ft_handledig(va_list *args, int *count, int fd);
+int			ft_handleuint(va_list *args, int *count, int fd);
+int			ft_handlehexup(va_list *args, int *count, int fd);
+int			ft_handlehexlow(va_list *args, int *count, int fd);
+int			ft_handlepercent(va_list *args, int *count, int fd);
+int			ft_handledouble(va_list *args, int *count, int fd);
+double			ft_compute_disorder(t_list **a);
+void			ft_putnbr_fd(int n, int fd);
+void			ft_ranklist(t_list **a, int x, size_t n, t_count *count);
+void			ft_pushswap(t_list **list, t_count *count, char select);
 void			ft_simp(t_list **a, size_t n, t_count *count);
 void			ft_medi(t_list **a, size_t n, t_count *count);
-int				ft_compl(t_list **a, size_t n, t_count *count);
-int				ft_adaptive(t_list **a, size_t n,
-					double disorder, t_count *count);
-
-double			ft_compute_disorder(t_list **a);
-void			benchmark(double disorder, t_count count, char *select);
-size_t			ft_bitsenbajts(size_t n);
-void			ft_lstalign(t_list **a, t_count *count, size_t j, int x);
-int				ft_total_ops(t_count *count);
-int				ft_rank_comp(t_list *a);
-void			ft_refillb(t_list **a, t_list **b,
-					size_t lstsize, t_count *count);
-void			ft_ranklist(t_list **a, int x, size_t n);
-void			ft_lstalign(t_list **a, t_count *count, size_t j, int x);
-
-int				ft_atoi(const char *nptr);
+void			ft_compl(t_list **a, size_t n, t_count *count);
+void			ft_adaptive(t_list **a, size_t n, double disorder, t_count *count);
 void			ft_lstadd_front(t_list **lst, t_list *new);
 void			ft_lstadd_back(t_list **lst, t_list *new);
 void			ft_lstdelone(t_list *lst, void (*del)(void *));
 void			ft_lstclear(t_list **lst, void (*del)(void *));
 void			ft_lstiter(t_list *lst, void (*f)(void *));
+void			ft_putstdout(const char *str, size_t len, bool bench);
 t_list			*ft_lstlast(t_list *lst);
 t_list			*ft_lstnew(void *content);
 t_list			*ft_lstmap(t_list *lst, void *(*f)(void *),
@@ -82,9 +86,8 @@ t_list			*ft_lstmap(t_list *lst, void *(*f)(void *),
 unsigned int	ft_lstsize(t_list *lst);
 int				ft_strncmp(const char *s1, const char *s2, size_t n);
 size_t			ft_strlen(const char *s);
-size_t			ft_sqrt(size_t n);
-int				ft_totops(t_count *count);
-char			**ft_split(char const *s, char c);
+size_t			ft_countdigits(long n);
 char			*ft_substr(char const *s, unsigned int start, size_t len);
+bool			ft_strisnbr(const char *s);
 
 #endif
