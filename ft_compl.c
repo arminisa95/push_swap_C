@@ -6,7 +6,7 @@
 /*   By: mklegeri <mklegeri@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/04 17:32:48 by mklegeri          #+#    #+#             */
-/*   Updated: 2026/12/14 12:28:05 by mklegeri         ###   ########.fr       */
+/*   Updated: 2026/12/17 17:46:39 by mklegeri         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,35 +25,62 @@ static size_t	ft_bitlength(unsigned int value)
 	return (bits);
 }
 
-static size_t	ft_bitwidth(t_list **a, size_t n)
+static void	ft_sortarray(int *value, size_t n)
 {
-	size_t	width;
-	size_t	bits;
-	int		value;
+	size_t	i;
+	size_t	j;
+	size_t	temp;
 
-	width = 1;
-	while (n--)
+	i = 0;
+	j = 0;
+	while (i < n)
 	{
-		value = *(int *)(*a)->content;
-		if (value < 0)
-			bits = ft_bitlength((unsigned int)(-(value + 1))) + 1;
-		else
-			bits = ft_bitlength((unsigned int)value) + 1;
-		if (bits > width)
-			width = bits;
-		a = &(*a)->next;
+		while (j < n)
+		{
+			if (value[i] > value[j])
+			{
+				temp = value[i];
+				value[i] = value[j];
+				value[j] = temp;
+			}
+			j++;
+		}
+		i++;
 	}
-	return (width);
 }
 
-static void	ft_bitcheck(t_list **a, t_list **b, size_t bit,
-		size_t sign_bit, t_count *count)
+static void	ft_radixrank(t_list **a, size_t n, size_t rank)
 {
-	int	value;
+	t_list	*lst;
+	int	*value;
+	int	*p;
 
-	value = *(int *)(*a)->content;
-	if ((bit < sign_bit && (((unsigned int)value >> bit) & 1))
-		|| (bit == sign_bit && value >= 0))
+	value = malloc(sizeof(int) * n);
+	p = value;
+	lst = *a;
+	while (lst)
+	{
+		*p++ = *(int *)lst->content;
+		lst = lst->next;
+	}
+	ft_sortarray(value, n);
+	lst = *a;
+	while (rank < n)
+	{
+		while (lst)
+		{
+			if (*(int *)lst->content == value[rank])
+				lst->range = rank;
+		lst = lst->next;
+		}
+		rank++;
+	}
+	free(value);
+}
+
+static void	ft_bitcheck(t_list **a, t_list **b, size_t bit, t_count *count)
+{
+	if (((unsigned int)*(int *)(*a)->content >> bit) & 1)
 	{
 		count->ra += ft_rotate(a);
 		ft_putstdout("ra\n", 3, count->bench);
@@ -70,20 +97,17 @@ void	ft_compl(t_list **a, size_t n, t_count *count)
 	t_list	*b;
 	size_t	bit;
 	size_t	i;
-	size_t	width;
+	size_t	bitmax;
 
 	bit = 0;
 	b = NULL;
-	if (n == 0)
-		return ;
-	width = ft_bitwidth(a, n);
-	while (bit < width)
+	bitmax = ft_bitlength(n);
+	ft_radixrank(a, n, 0);
+	while (bit < bitmax)
 	{
 		i = 0;
 		while (i++ < n)
-		{
-			ft_bitcheck(a, &b, bit, width - 1, count);
-		}
+			ft_bitcheck(a, &b, bit, count);
 		while (b)
 		{
 			count->pa += ft_push(&b, a);

@@ -86,10 +86,8 @@ void	ft_pushswap(t_list **list, t_count *count, char select)
 	size_t	n;
 	double	disorder;
 
-	n = ft_lstsize(*list);
-	if (n < 2)
-		return ;
 	disorder = ft_compute_disorder(list);
+	n = ft_lstsize(*list);
 	if (select == 'S')
 		ft_simp(list, n, count);
 	else if (select == 'M')

@@ -6,7 +6,7 @@
 /*   By: mklegeri <mklegeri@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 15:59:49 by mklegeri          #+#    #+#             */
-/*   Updated: 2026/12/15 16:35:37 by mklegeri         ###   ########.fr       */
+/*   Updated: 2026/12/21 16:04:02 by mklegeri         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,6 +46,25 @@ static int	ft_parseargs(char **argv, t_list **list, t_count *flags)
 	return (1);
 }
 
+static bool	ft_dupechk(t_list *list)
+{
+	t_list	*tmp;
+
+	while (list)
+	{
+		tmp = list->next;
+		while (tmp)
+		{
+			
+			if (*(int *)list->content == *(int *)tmp->content)
+				return (true);
+			tmp = tmp->next;
+		}
+		list = list->next;
+	}
+	return (false);
+}
+
 void	ft_putstdout(const char *str, size_t len, bool bench)
 {
 	if (!bench)
@@ -63,17 +82,14 @@ int	main(int argc, char **argv)
 	count.strat = "Adaptive";
 	count.bench = false;
 	list = NULL;
-	if (!(ft_parseargs(argv + 1, &list, &count)))
-	{
-		write(2, "Error\n", 6);
-		return (0);
-	}
+	if (!(ft_parseargs(argv + 1, &list, &count)) || ft_dupechk(list))
+		return (write(2, "Error\n", 6), 0);
 //	ft_printf(1, "Before pushswap:\n___________________________________________________________\n");
 //	ft_lstiter(list, ft_printint);
 	ft_pushswap(&list, &count, count.strat[0]);
 //	ft_printf(1, "\nAfter pushswap:\n");
 //	ft_lstiter(list, ft_printint);
-//	ft_printf(1, "\n");
+	ft_printf(1, "\n");
 	ft_lstclear(&list, free);
 	return (0);
 }

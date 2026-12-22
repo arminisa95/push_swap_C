@@ -67,6 +67,7 @@ int			ft_handlehexlow(va_list *args, int *count, int fd);
 int			ft_handlepercent(va_list *args, int *count, int fd);
 int			ft_handledouble(va_list *args, int *count, int fd);
 double			ft_compute_disorder(t_list **a);
+size_t			ft_bitmax(t_list **a, size_t n);
 void			ft_putnbr_fd(int n, int fd);
 void			ft_ranklist(t_list **a, int x, size_t n, t_count *count);
 void			ft_pushswap(t_list **list, t_count *count, char select);

@@ -5,7 +5,7 @@ CFLAGS = -g -O0
 COMPILE = $(CC) $(CFLAGS)
 NAME = libpushswap.a
 
-all: $(NAME)
+all: $(NAME) main
 
 $(NAME): $(OFILES) $(LIBFT)
 	ar rcs $@ $(OFILES)
