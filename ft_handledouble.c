@@ -15,7 +15,7 @@
 int	ft_handledouble(va_list *args, int *count, int fd)
 {
 	double	temp;
-	int	scaled;
+	int		scaled;
 
 	temp = va_arg(*args, double);
 	scaled = (int)(temp * 10000.0f);

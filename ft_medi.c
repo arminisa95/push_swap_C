@@ -6,108 +6,98 @@
 /*   By: mklegeri <mklegeri@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/07 14:48:22 by mklegeri          #+#    #+#             */
-/*   Updated: 2026/12/15 16:52:25 by mklegeri         ###   ########.fr       */
+/*   Updated: 2026/12/29 00:00:00 by arimamov         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "ft_pushswap.h"
 
-static size_t	ft_sqrt(size_t	n)
+static size_t	ft_groupsize(t_list *a, int high, size_t low)
 {
-	size_t	y;
+	size_t	size;
 
-	y = 1;
-	while ((y * y) < n)
+	size = 0;
+	while (a)
 	{
-		y++;
-		if ((y * y) > n)
-		{
-			y--;
-			break ;
-		}
+		if ((a->range >> low) == high)
+			size++;
+		a = a->next;
 	}
-	return (y);
+	return (size);
 }
 
-static void	ft_refill(t_list **a, t_list **b, size_t lstsize, t_count *count)
+static void	ft_extract(t_list **a, t_list **b, size_t gsize,
+		t_count *count)
 {
-	while (lstsize)
-	{
-		if (lstsize > 1)
-		{
-			count->rrb += ft_rrotate(b, lstsize);
-			ft_putstdout("rrb\n", 4, count->bench);
-		}
-		count->pb += ft_push(b, a);
-		ft_putstdout("pb\n", 3, count->bench);
-		lstsize--;
-	}
-}
+	size_t	stacksz;
+	size_t	i;
 
-static void	ft_lstalign(t_list **a, t_count *count, size_t n, int x)
-{
-	int		i;
-	size_t	lstsize;
-
-	lstsize = ft_lstsize(*a);
-	while (ft_sqrt(n) != x && (*a)->range > x && x != 0)
+	stacksz = ft_lstsize(*a);
+	i = gsize;
+	while (i--)
 	{
-		count->ra += ft_rotate(a);
-		ft_putstdout("ra\n", 3, count->bench);
+		count->rra += ft_rrotate(a, stacksz);
+		ft_putstdout("rra\n", 4);
 	}
-	i = n - lstsize;
-	while (x == 0 && i-- > 0)
+	i = gsize;
+	while (i--)
 	{
-		count->rra += ft_rrotate(a, lstsize);
-		ft_putstdout("rra\n", 4, count->bench);
-	}
-	while (x != 0 && ft_sqrt(n) != x && (*a)->range != x + 1 && lstsize--)
-	{
-		count->ra += ft_rotate(a);
-		ft_putstdout("ra\n", 3, count->bench);
+		count->pb += ft_push(a, b);
+		ft_putstdout("pb\n", 3);
 	}
 }
 
-static t_list	*ft_pushrange(t_list **a, size_t n, t_count *count, int x)
+static size_t	ft_sortgroup(t_list **a, t_list **b, size_t low,
+		t_count *count)
 {
-	t_list	*b;
-	size_t	j;
+	size_t	gsize;
+	size_t	i;
+	int		high;
+	t_radix	r;
 
-	j = 0;
-	b = NULL;
-	while (j++ < n)
+	high = ft_lstlast(*a)->range >> low;
+	gsize = ft_groupsize(*a, high, low);
+	ft_extract(a, b, gsize, count);
+	r.main = b;
+	r.scratch = a;
+	r.count = count;
+	r.m = gsize;
+	r.lo = 0;
+	r.hi = low;
+	r.swapped = true;
+	r.desc = true;
+	ft_radixbits(&r);
+	i = gsize;
+	while (i--)
 	{
-		while ((*a)->range == x)
-		{
-			count->pa += ft_push(a, &b);
-			ft_putstdout("pa\n", 3, count->bench);
-		}
-		count->ra += ft_rotate(a);
-		ft_putstdout("ra\n", 3, count->bench);
+		count->pa += ft_push(b, a);
+		ft_putstdout("pa\n", 3);
 	}
-	return (b);
+	return (gsize);
 }
 
 void	ft_medi(t_list **a, size_t n, t_count *count)
 {
 	t_list	*b;
-	int		x;
-	size_t	lstsize;
-	int		range;
+	size_t	low;
+	size_t	rem;
+	t_radix	r;
 
-	x = ft_sqrt(n);
-	ft_ranklist(a, x, n, count);
+	if (n < 2)
+		return ;
 	b = NULL;
-	while (x >= 0)
-	{
-		b = ft_pushrange(a, n, count, x);
-		if (b)
-		{
-			lstsize = ft_lstsize(b);
-			ft_lstalign(a, count, n, x);
-			ft_simp(&b, lstsize, count);
-			ft_refill(a, &b, lstsize, count);
-		}
-		x--;
-	}
+	low = ft_bitlength(n - 1) / 2;
+	ft_assign_ranks(a, n);
+	r.main = a;
+	r.scratch = &b;
+	r.count = count;
+	r.m = n;
+	r.lo = low;
+	r.hi = ft_bitlength(n - 1);
+	r.swapped = false;
+	r.desc = false;
+	ft_radixbits(&r);
+	rem = n;
+	while (rem > 0)
+		rem -= ft_sortgroup(a, &b, low, count);
 }

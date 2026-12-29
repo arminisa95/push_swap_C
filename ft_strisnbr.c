@@ -6,7 +6,7 @@
 /*   By: mklegeri <mklegeri@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/15 15:29:07 by mklegeri          #+#    #+#             */
-/*   Updated: 2026/12/15 15:43:21 by mklegeri         ###   ########.fr       */
+/*   Updated: 2026/12/29 00:00:00 by arimamov         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,10 +21,15 @@ static int	ft_isdigit(int c)
 
 bool	ft_strisnbr(const char *s)
 {
-	bool	itis;
-
-	itis = false;
-	if (ft_isdigit(*s) || (*s == '-' && ft_isdigit(*(s + 1))))
-		itis = true;
-	return (itis);
+	if (*s == '-' || *s == '+')
+		s++;
+	if (!ft_isdigit(*s))
+		return (false);
+	while (*s)
+	{
+		if (!ft_isdigit(*s))
+			return (false);
+		s++;
+	}
+	return (true);
 }

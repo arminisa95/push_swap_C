@@ -19,7 +19,7 @@ static void	ft_putchar_fd(char c, int fd)
 
 int	ft_handlechr(va_list *args, int *count, int fd)
 {
-	ft_putchar_fd((char)va_arg(*args, int), 1);
+	ft_putchar_fd((char)va_arg(*args, int), fd);
 	(*count)++;
 	return (1);
 }

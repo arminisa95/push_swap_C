@@ -6,28 +6,39 @@
 /*   By: mklegeri <mklegeri@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 15:59:49 by mklegeri          #+#    #+#             */
-/*   Updated: 2026/12/21 16:04:02 by mklegeri         ###   ########.fr       */
+/*   Updated: 2026/12/29 00:00:00 by arimamov         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "ft_pushswap.h"
 
-static void	ft_printint(void *content)
+static int	ft_addnum(char *arg, t_list **list)
 {
-	ft_printf(1, "%d\n", *(int *)content);
+	int		*value;
+	t_list	*node;
+
+	value = malloc(sizeof(int));
+	if (!value)
+		return (0);
+	*value = ft_atoi(arg);
+	node = ft_lstnew(value);
+	if (!node)
+	{
+		free(value);
+		return (0);
+	}
+	ft_lstadd_back(list, node);
+	return (1);
 }
 
 static int	ft_parseargs(char **argv, t_list **list, t_count *flags)
 {
-	int	*value;
-
 	while (*argv)
 	{
-		if (ft_strisnbr(*argv))
+		if (ft_strisnbr(*argv) && ft_intinrange(*argv))
 		{
-			value = malloc(sizeof(int));
-			*value = ft_atoi(*argv);
-			ft_lstadd_back(list, ft_lstnew(value));
+			if (!ft_addnum(*argv, list))
+				return (0);
 		}
 		else if (ft_strncmp(*argv, "--simple", 8) == 0)
 			flags->strat = "Simple / O(n2)";
@@ -55,7 +66,6 @@ static bool	ft_dupechk(t_list *list)
 		tmp = list->next;
 		while (tmp)
 		{
-			
 			if (*(int *)list->content == *(int *)tmp->content)
 				return (true);
 			tmp = tmp->next;
@@ -65,31 +75,28 @@ static bool	ft_dupechk(t_list *list)
 	return (false);
 }
 
-void	ft_putstdout(const char *str, size_t len, bool bench)
+void	ft_putstdout(const char *str, size_t len)
 {
-	if (!bench)
-		write(1, str, len);
+	write(1, str, len);
 }
 
 int	main(int argc, char **argv)
 {
 	t_count	count;
-	int		i;
 	t_list	*list;
 
 	if (argc < 2)
-		return (1);
+		return (0);
+	count = (t_count){0};
 	count.strat = "Adaptive";
-	count.bench = false;
 	list = NULL;
-	if (!(ft_parseargs(argv + 1, &list, &count)) || ft_dupechk(list))
-		return (write(2, "Error\n", 6), 0);
-//	ft_printf(1, "Before pushswap:\n___________________________________________________________\n");
-//	ft_lstiter(list, ft_printint);
+	if (!ft_parseargs(argv + 1, &list, &count) || ft_dupechk(list))
+	{
+		ft_lstclear(&list, free);
+		write(2, "Error\n", 6);
+		return (1);
+	}
 	ft_pushswap(&list, &count, count.strat[0]);
-//	ft_printf(1, "\nAfter pushswap:\n");
-//	ft_lstiter(list, ft_printint);
-	ft_printf(1, "\n");
 	ft_lstclear(&list, free);
 	return (0);
 }

@@ -21,7 +21,7 @@ static t_handler	ft_spec(char c)
 {
 	size_t		i;
 	char		*conv;
-	t_handler	handler [9];
+	t_handler	handler [10];
 
 	handler[0] = ft_handlechr;
 	handler[1] = ft_handlestr;
@@ -35,8 +35,10 @@ static t_handler	ft_spec(char c)
 	handler[9] = ft_handledouble;
 	conv = "cspdiuxX%f";
 	i = 0;
-	while (conv[i] != c)
+	while (conv[i] && conv[i] != c)
 		i++;
+	if (!conv[i])
+		return (NULL);
 	return (handler[i]);
 }
 
@@ -59,7 +61,7 @@ int	ft_printf(int fd, const char *input, ...)
 		}
 		else
 		{
-			ft_putchar_fd(*input, 1);
+			ft_putchar_fd(*input, fd);
 			count++;
 		}
 		input++;

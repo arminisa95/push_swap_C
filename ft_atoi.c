@@ -41,3 +41,26 @@ int	ft_atoi(const char *nptr)
 	}
 	return ((int)(result * sign));
 }
+
+bool	ft_intinrange(const char *s)
+{
+	const char	*p;
+	const char	*limit;
+	size_t		len;
+
+	p = s;
+	if (*p == '-' || *p == '+')
+		p++;
+	len = ft_strlen(p);
+	if (len > 10)
+		return (false);
+	if (len == 10)
+	{
+		limit = "2147483647";
+		if (s[0] == '-')
+			limit = "2147483648";
+		if (ft_strncmp(p, limit, 10) > 0)
+			return (false);
+	}
+	return (true);
+}

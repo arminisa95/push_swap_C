@@ -29,13 +29,13 @@ void	ft_simp(t_list **a, size_t n, t_count *count)
 			if (*(int *)(*a)->next->content < *(int *)(*a)->content)
 			{
 				count->sa += ft_swap(a);
-				ft_putstdout("sa\n", 3, count->bench);
+				ft_putstdout("sa\n", 3);
 				sorted = false;
 			}
 			count->ra += ft_rotate(a);
-			ft_putstdout("ra\n", 3, count->bench);
+			ft_putstdout("ra\n", 3);
 		}
 		count->ra += ft_rotate(a);
-		ft_putstdout("ra\n", 3, count->bench);
+		ft_putstdout("ra\n", 3);
 	}
 }
